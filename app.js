@@ -196,8 +196,10 @@ app.post("/api/export", async (req, res) => {
         const cell = ws.getCell(i, j);
 
         if (j === 8) {
-          // H = Peso tubo -> 3 decimali, NESSUN arrotondamento a 2
+          // H = Peso tubo -> 3 decimali effettivi (no arrotondamento a 2)
           if (typeof cell.value === "number") {
+            cell.value =
+              Math.round((cell.value + Number.EPSILON) * 1000) / 1000;
             cell.numFmt = "#,##0.000";
             cell.alignment = { horizontal: "right" };
           } else if (cell.value === "-") {
@@ -316,14 +318,18 @@ app.post("/api/export", async (req, res) => {
     ws.getRow(r1).height = 45;
 
     const cellL1 = ws.getCell(r1, 12);
-    cellL1.value = { formula: `SUM(L${dataStartRow}:L${dataLastRow})` };
+    cellL1.value = {
+      formula: `ROUND(SUM(L${dataStartRow}:L${dataLastRow}),2)`,
+    };
     cellL1.numFmt = "€ #,##0.00";
     cellL1.font = { bold: true };
     cellL1.alignment = { horizontal: "right", vertical: "middle" };
 
     // N r1 (somma listino)
     const cellN1 = ws.getCell(r1, 14);
-    cellN1.value = { formula: `SUM(N${dataStartRow}:N${dataLastRow})` };
+    cellN1.value = {
+      formula: `ROUND(SUM(N${dataStartRow}:N${dataLastRow}),2)`,
+    };
     cellN1.numFmt = "#,##0.00";
     cellN1.alignment = { horizontal: "right", vertical: "middle" };
     cellN1.font = { color: { argb: "FFFF0000" } };
@@ -339,7 +345,7 @@ app.post("/api/export", async (req, res) => {
 
     const tpFrac = (tp / 100).toString().replace(",", ".");
     const cellL2 = ws.getCell(r2, 12);
-    cellL2.value = { formula: `${tpFrac}*L${r1}` };
+    cellL2.value = { formula: `ROUND(${tpFrac}*L${r1},2)` };
     cellL2.numFmt = "€ #,##0.00";
     cellL2.alignment = { horizontal: "right", vertical: "middle" };
     cellL2.font = { bold: true };
@@ -354,7 +360,7 @@ app.post("/api/export", async (req, res) => {
     ws.getRow(r3).height = 45;
 
     const cellL3 = ws.getCell(r3, 12);
-    cellL3.value = { formula: `L${r1}+L${r2}` };
+    cellL3.value = { formula: `ROUND(L${r1}+L${r2},2)` };
     cellL3.numFmt = "€ #,##0.00";
     cellL3.alignment = { horizontal: "right", vertical: "middle" };
     cellL3.font = { bold: true };
